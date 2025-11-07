@@ -19,6 +19,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.suma.ui.theme.SumaTheme
 
 class MainActivity : ComponentActivity() {
@@ -27,22 +29,39 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             SumaTheme {
-            Suma()
+                SumaApp()
             }
         }
     }
 }
 
 @Composable
-fun Suma() {
-    var valor1 by remember { mutableStateOf("") }
-    var valor2 by remember { mutableStateOf("") }
-    var resultado by remember { mutableStateOf("") }
+fun SumaApp(){
+    val viewModel: SumaViewModel = viewModel()
 
+    sumaScreen(
+        valor1 = viewModel.valor1,
+        valor2 = viewModel.valor2,
+        resultado = viewModel.resultado,
+        onValor1Change = { viewModel.onValor1Change(it) },
+        onValor2Change = { viewModel.onValor2Change(it) },
+        onSumarClick = { viewModel.sumar() }
+    )
+}
+
+@Composable
+fun sumaScreen(
+    valor1: String,
+    valor2: String,
+    resultado: String,
+    onValor1Change: (String) -> Unit,
+    onValor2Change: (String) -> Unit,
+    onSumarClick: () -> Unit
+) {
     Column(modifier = Modifier.padding(16.dp)) {
         OutlinedTextField(
             value = valor1,
-            onValueChange = { valor1 = it },
+            onValueChange = onValor1Change,
             label = { Text("Ingrese un número") },
             modifier = Modifier.fillMaxWidth()
         )
@@ -51,24 +70,15 @@ fun Suma() {
 
         OutlinedTextField(
             value = valor2,
-            onValueChange = { valor2 = it },
-            label = { Text("Ingrese el número a sumar")},
+            onValueChange = onValor2Change,
+            label = { Text("Ingrese el número a sumar") },
             modifier = Modifier.fillMaxWidth()
         )
 
         Spacer(Modifier.height(10.dp))
 
         Button(
-            onClick = {
-                val num1 = valor1.toDoubleOrNull()
-                val num2 = valor2.toDoubleOrNull()
-
-                resultado = if (num1 != null && num2 != null) {
-                    (num1 + num2).toString()
-                } else {
-                    "Entrada inválida"
-                }
-            }
+            onClick = onSumarClick
         ) {
             Text("Sumar")
         }
