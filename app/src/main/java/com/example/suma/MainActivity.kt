@@ -57,7 +57,7 @@ fun Suma() {
         )
 
         Spacer(Modifier.height(10.dp))
-20
+
         Button(
             onClick = {
                 val num1 = valor1.toDoubleOrNull()
